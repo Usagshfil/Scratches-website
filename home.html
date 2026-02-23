@@ -565,7 +565,7 @@
 
     // LocalStorage keys
     const STORAGE_KEY = 'luckyScratchGameState';
-    const SERVER_URL = 'http://localhost:3000'; // Change this to your server URL
+    const SERVER_URL = window.location.origin; // Automatically uses current domain
 
     // Save game state to localStorage and server
     function saveGameState() {
