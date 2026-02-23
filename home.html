@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LARGE SIZE PLATFORM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-card: #12121a;
+      --fg: #f5f5f0;
+      --muted: #6b6b7a;
+      --accent: #d4af37;
+      --accent-glow: rgba(212, 175, 55, 0.4);
+      --card-border: #2a2a35;
+      --success: #22c55e;
+      --rare: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Background atmosphere */
+    .bg-atmosphere {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(168, 85, 247, 0.05) 0%, transparent 50%),
+        radial-gradient(ellipse 40% 30% at 10% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
+    }
+
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    /* Box grid */
+    .lottery-box {
+      position: relative;
+      aspect-ratio: 1;
+      background: linear-gradient(145deg, #1a1a24 0%, #0f0f15 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+    }
+
+    .lottery-box::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.1) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .lottery-box:hover::before {
+      opacity: 1;
+    }
+
+    .lottery-box:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.4),
+        0 0 20px var(--accent-glow);
+    }
+
+    .lottery-box.scratched {
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    .lottery-box.scratched::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .box-number {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: clamp(0.75rem, 2vw, 1.25rem);
+      color: var(--accent);
+      text-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* Scratch modal */
+    .scratch-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .scratch-modal.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .scratch-card {
+      position: relative;
+      width: min(90vw, 400px);
+      background: linear-gradient(145deg, #1a1a24 0%, #12121a 100%);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 24px;
+      transform: scale(0.9);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .scratch-modal.active .scratch-card {
+      transform: scale(1);
+    }
+
+    .scratch-area {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/10;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 16px;
+    }
+
+    .prize-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a24 0%, #0f0f15 100%);
+    }
+
+    .prize-text {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: clamp(1.5rem, 5vw, 2.5rem);
+      text-align: center;
+      word-wrap: break-word;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      padding: 0 10px;
+      line-height: 1.2;
+    }
+
+    .prize-amount {
+      font-size: clamp(1rem, 4vw, 1.5rem);
+      font-weight: 700;
+    }
+
+    .scratch-canvas {
+      position: absolute;
+      inset: 0;
+      cursor: crosshair;
+    }
+
+    /* Prize colors */
+    .prize-legendary {
+      color: #fbbf24;
+      text-shadow: 0 0 30px rgba(251, 191, 36, 0.6);
+    }
+
+    .prize-rare {
+      color: #a855f7;
+      text-shadow: 0 0 30px rgba(168, 85, 247, 0.6);
+    }
+
+    .prize-uncommon {
+      color: #22c55e;
+      text-shadow: 0 0 30px rgba(34, 197, 94, 0.4);
+    }
+
+    .prize-common {
+      color: #94a3b8;
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      background: rgba(18, 18, 26, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-value {
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* Button */
+    .btn-close {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-close:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Animations */
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    @keyframes pulse-glow {
+
+      0%,
+      100% {
+        box-shadow: 0 0 20px var(--accent-glow);
+      }
+
+      50% {
+        box-shadow: 0 0 40px var(--accent-glow);
+      }
+    }
+
+    @keyframes reveal {
+      0% {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .animate-reveal {
+      animation: reveal 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Confetti */
+    .confetti {
+      position: fixed;
+      pointer-events: none;
+      z-index: 160;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Focus states */
+    .lottery-box:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen">
+  <div class="bg-atmosphere"></div>
+  <div class="noise-overlay"></div>
+
+  <!-- Stats Bar -->
+  <header class="stats-bar sticky top-0 z-50 py-4 px-4 md:px-8">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <h1 class="font-display text-xl md:text-2xl font-bold tracking-wider">
+        <span class="text-[var(--accent)]">LARGE</span> SIZE PLATFORM
+      </h1>
+      <div class="flex items-center gap-6 text-sm">
+        <div class="stat-item">
+          <span class="text-[var(--muted)]">Scratched</span>
+          <span class="stat-value" id="scratched-count">0</span>
+          <span class="text-[var(--muted)]">/ 160</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 px-4 py-8 md:px-8">
+    <div class="max-w-7xl mx-auto">
+      <!-- Intro -->
+      <div class="text-center mb-8">
+        <p class="text-[var(--muted)] text-sm md:text-base max-w-xl mx-auto">
+          Select a number and scratch to reveal your reward. Each number can only be scratched once.
+        </p>
+      </div>
+
+      <!-- Lottery Grid -->
+      <div id="lottery-grid" class="grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-10 gap-2 md:gap-3">
+        <!-- Boxes will be generated by JS -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Scratch Modal -->
+  <div class="scratch-modal" id="scratch-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="scratch-card">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="modal-title" class="font-display text-lg font-bold">
+          Ticket No. <span id="current-box-number" class="text-[var(--accent)]">1</span>
+        </h2>
+        <button class="btn-close" id="close-modal" aria-label="Close">
+          Close
+        </button>
+      </div>
+
+      <p class="text-[var(--muted)] text-sm text-center mb-2">Use your finger or mouse to scratch</p>
+
+      <div class="scratch-area" id="scratch-area">
+        <div class="prize-layer">
+          <span class="prize-text prize-amount" id="prize-amount">Good luck!</span>
+        </div>
+        <canvas class="scratch-canvas" id="scratch-canvas"></canvas>
+      </div>
+
+      <div class="mt-4 text-center">
+        <p class="text-xs text-[var(--muted)]" id="scratch-hint">Scratch over 50% to reveal</p>
+        <p class="text-xs text-[var(--success)] hidden" id="prize-revealed">Prize revealed!</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // PRESET PRIZES - Set your prizes here
+    // ============================================
+    // Format: { number: { type: 'legendary|rare|uncommon|common|nothing', sentence: 'Prize description', color: 'prize-legendary' } }
+    // types: 'legendary' (gold), 'rare' (purple), 'uncommon' (green), 'common' (gray), 'nothing' (gray)
+    // colors: 'prize-legendary', 'prize-rare', 'prize-uncommon', 'prize-common'
+    // Example: 1: { type: 'legendary', sentence: 'You have won the grand prize!', color: 'prize-legendary' },
+    const PRESET_PRIZES = {
+      // ADD YOUR PRESET PRIZES HERE
+      // 1: { type: 'legendary', sentence: 'You have won the grand prize!', color: 'prize-legendary' },
+      // 2: { type: 'rare', sentence: 'You are a winner!', color: 'prize-rare' },
+      // 3: { type: 'uncommon', sentence: 'Congratulations!', color: 'prize-uncommon' },
+      // ... add more as needed
+      1: { type: 'legendary', sentence: 'Wishing you a successful and fulfilling year ahead.', color: 'prize-legendary' },
+      2: { type: 'rare', sentence: 'May 2026 bring you steady progress and great results.', color: 'prize-rare' },
+      3: { type: 'uncommon', sentence: 'Wishing you health, balance, and success in all your work.', color: 'prize-uncommon' },
+      4: { type: 'common', sentence: 'May all your efforts be rewarded in the new year.', color: 'prize-common' },
+      5: { type: 'legendary', sentence: 'Wishing you a smooth, productive, and positive 2026.', color: 'prize-legendary' },
+      6: { type: 'rare', sentence: 'May your goals become achievements this year.', color: 'prize-rare' },
+      7: { type: 'uncommon', sentence: 'Wishing you clarity, focus, and consistent success.', color: 'prize-uncommon' },
+      8: { type: 'common', sentence: 'May you find joy and fulfillment in your work.', color: 'prize-common' },
+      9: { type: 'legendary', sentence: 'May your work bring both results and satisfaction.', color: 'prize-legendary' },
+      10: { type: 'rare', sentence: 'Wishing you growth and confidence throughout 2026.', color: 'prize-rare' },
+      11: { type: 'uncommon', sentence: 'May this year support your goals and professional journey.', color: 'prize-uncommon' },
+      12: { type: 'common', sentence: 'Wishing you success built step by step.', color: 'prize-common' },
+      13: { type: 'uncommon', sentence: 'A year of steady progress and meaningful work.', color: 'prize-uncommon' },
+      14: { type: 'rare', sentence: 'May your plans move forward smoothly in 2026.', color: 'prize-rare' },
+      15: { type: 'legendary', sentence: 'Wishing you calm focus and strong execution.', color: 'prize-legendary' },
+      16: { type: 'common', sentence: 'May teamwork and collaboration bring great results.', color: 'prize-common' },
+      17: { type: 'uncommon', sentence: 'A productive year with less stress and more wins.', color: 'prize-uncommon' },
+      18: { type: 'rare', sentence: 'Wishing you a reliable and rewarding new year.', color: 'prize-rare' },
+      19: { type: 'legendary', sentence: 'May your workdays feel smoother and more focused.', color: 'prize-legendary' },
+      20: { type: 'common', sentence: 'A strong start to a successful 2026.', color: 'prize-common' },
+      21: { type: 'uncommon', sentence: 'Wishing you professional growth and personal balance.', color: 'prize-uncommon' },
+      22: { type: 'rare', sentence: 'May this year bring clear direction and solid progress.', color: 'prize-rare' },
+      23: { type: 'legendary', sentence: 'Wishing you consistent effort and lasting success.', color: 'prize-legendary' },
+      24: { type: 'common', sentence: 'A new year filled with smart decisions and good results.', color: 'prize-common' },
+      25: { type: 'uncommon', sentence: 'May your work feel meaningful and rewarding.', color: 'prize-uncommon' },
+      26: { type: 'rare', sentence: 'Wishing you success that feels steady and sustainable.', color: 'prize-rare' },
+      27: { type: 'legendary', sentence: 'A year where focus turns into achievement.', color: 'prize-legendary' },
+      28: { type: 'common', sentence: 'May progress come naturally and confidently.', color: 'prize-common' },
+      29: { type: 'uncommon', sentence: 'Wishing you a smooth and effective professional year.', color: 'prize-uncommon' },
+      30: { type: 'rare', sentence: 'A positive and dependable 2026 ahead.', color: 'prize-rare' },
+      31: { type: 'legendary', sentence: 'May your goals stay clear and your results stay strong.', color: 'prize-legendary' },
+      32: { type: 'common', sentence: 'Wishing you growth that truly matters.', color: 'prize-common' },
+      33: { type: 'uncommon', sentence: 'A year of steady wins and calm confidence.', color: 'prize-uncommon' },
+      34: { type: 'rare', sentence: 'May your efforts create real value in 2026.', color: 'prize-rare' },
+      35: { type: 'legendary', sentence: 'Wishing you success without unnecessary pressure.', color: 'prize-legendary' },
+      36: { type: 'common', sentence: 'A focused year with clear achievements.', color: 'prize-common' },
+      37: { type: 'uncommon', sentence: 'May work and progress go hand in hand.', color: 'prize-uncommon' },
+      38: { type: 'rare', sentence: 'Wishing you a strong and stable new year.', color: 'prize-rare' },
+      39: { type: 'legendary', sentence: 'A year where effort truly pays off.', color: 'prize-legendary' },
+      40: { type: 'common', sentence: 'Best wishes for a solid and successful 2026.', color: 'prize-common' },
+      41: { type: 'uncommon', sentence: 'Wishing you a year of steady progress and clear direction.', color: 'prize-uncommon' },
+      42: { type: 'rare', sentence: 'May 2026 bring consistent results and positive momentum.', color: 'prize-rare' },
+      43: { type: 'legendary', sentence: 'Wishing you focus, balance, and lasting success.', color: 'prize-legendary' },
+      44: { type: 'common', sentence: 'A new year filled with meaningful work and strong outcomes.', color: 'prize-common' },
+      45: { type: 'uncommon', sentence: 'May your efforts continue to create real value.', color: 'prize-uncommon' },
+      46: { type: 'rare', sentence: 'Wishing you confidence and clarity in every step.', color: 'prize-rare' },
+      47: { type: 'legendary', sentence: 'A productive year supported by smart decisions.', color: 'prize-legendary' },
+      48: { type: 'common', sentence: 'May your workdays be smooth and rewarding.', color: 'prize-common' },
+      49: { type: 'uncommon', sentence: 'Wishing you growth that feels natural and steady.', color: 'prize-uncommon' },
+      50: { type: 'rare', sentence: 'A strong foundation for success in 2026.', color: 'prize-rare' },
+      51: { type: 'legendary', sentence: 'May progress come with less stress and more clarity.', color: 'prize-legendary' },
+      52: { type: 'common', sentence: 'Wishing you calm focus and reliable results.', color: 'prize-common' },
+      53: { type: 'uncommon', sentence: 'A year where teamwork brings shared success.', color: 'prize-uncommon' },
+      54: { type: 'rare', sentence: 'May your professional journey stay smooth and focused.', color: 'prize-rare' },
+      55: { type: 'legendary', sentence: 'Wishing you steady wins throughout the year.', color: 'prize-legendary' },
+      56: { type: 'common', sentence: 'A positive year built on consistent effort.', color: 'prize-common' },
+      57: { type: 'uncommon', sentence: 'May your goals stay clear and achievable.', color: 'prize-uncommon' },
+      58: { type: 'rare', sentence: 'Wishing you success that lasts beyond 2026.', color: 'prize-rare' },
+      59: { type: 'legendary', sentence: 'A focused year with measurable achievements.', color: 'prize-legendary' },
+      60: { type: 'common', sentence: 'Best wishes for a balanced and successful new year.', color: 'prize-common' },
+      61: { type: 'uncommon', sentence: 'May each effort move you closer to your goals.', color: 'prize-uncommon' },
+      62: { type: 'rare', sentence: 'Wishing you a year of thoughtful progress.', color: 'prize-rare' },
+      63: { type: 'legendary', sentence: 'A new year marked by clarity and consistency.', color: 'prize-legendary' },
+      64: { type: 'common', sentence: 'May your work bring both impact and satisfaction.', color: 'prize-common' },
+      65: { type: 'uncommon', sentence: 'Wishing you reliable progress in everything you do.', color: 'prize-uncommon' },
+      66: { type: 'rare', sentence: 'A calm and confident approach to success.', color: 'prize-rare' },
+      67: { type: 'legendary', sentence: 'May collaboration continue to bring strong results.', color: 'prize-legendary' },
+      68: { type: 'common', sentence: 'Wishing you momentum that carries through the year.', color: 'prize-common' },
+      69: { type: 'uncommon', sentence: 'A year of steady growth and smart execution.', color: 'prize-uncommon' },
+      70: { type: 'rare', sentence: 'May your priorities stay clear and focused.', color: 'prize-rare' },
+      71: { type: 'legendary', sentence: 'Wishing you progress you can truly feel.', color: 'prize-legendary' },
+      72: { type: 'common', sentence: 'A dependable year filled with solid achievements.', color: 'prize-common' },
+      73: { type: 'uncommon', sentence: 'May your work feel lighter and more effective.', color: 'prize-uncommon' },
+      74: { type: 'rare', sentence: 'Wishing you consistent improvement throughout 2026.', color: 'prize-rare' },
+      75: { type: 'legendary', sentence: 'A year where effort and results align.', color: 'prize-legendary' },
+      76: { type: 'common', sentence: 'May each project move forward smoothly.', color: 'prize-common' },
+      77: { type: 'uncommon', sentence: 'Wishing you success built on strong fundamentals.', color: 'prize-uncommon' },
+      78: { type: 'rare', sentence: 'A year of progress without unnecessary pressure.', color: 'prize-rare' },
+      79: { type: 'legendary', sentence: 'May your focus bring clear and lasting results.', color: 'prize-legendary' },
+      80: { type: 'common', sentence: 'Best wishes for a smooth professional year ahead.', color: 'prize-common' },
+      81: { type: 'uncommon', sentence: 'Wishing you a year of steady confidence and growth.', color: 'prize-uncommon' },
+      82: { type: 'rare', sentence: 'May your work continue to create positive impact.', color: 'prize-rare' },
+      83: { type: 'legendary', sentence: 'A new year guided by clarity and purpose.', color: 'prize-legendary' },
+      84: { type: 'common', sentence: 'Wishing you success that feels well-earned.', color: 'prize-common' },
+      85: { type: 'uncommon', sentence: 'May your progress stay consistent and visible.', color: 'prize-uncommon' },
+      86: { type: 'rare', sentence: 'A year of thoughtful action and solid results.', color: 'prize-rare' },
+      87: { type: 'legendary', sentence: 'Wishing you calm days and productive weeks.', color: 'prize-legendary' },
+      88: { type: 'common', sentence: 'May teamwork continue to strengthen outcomes.', color: 'prize-common' },
+      89: { type: 'uncommon', sentence: 'A professional year built on focus and trust.', color: 'prize-uncommon' },
+      90: { type: 'rare', sentence: 'Wishing you steady achievements throughout 2026.', color: 'prize-rare' },
+      91: { type: 'legendary', sentence: 'May your goals stay aligned with real progress.', color: 'prize-legendary' },
+      92: { type: 'common', sentence: 'A year of smooth execution and clear wins.', color: 'prize-common' },
+      93: { type: 'uncommon', sentence: 'Wishing you growth that truly matters.', color: 'prize-uncommon' },
+      94: { type: 'rare', sentence: 'May your work feel purposeful and rewarding.', color: 'prize-rare' },
+      95: { type: 'legendary', sentence: 'A calm and focused approach to success.', color: 'prize-legendary' },
+      96: { type: 'common', sentence: 'Wishing you reliability and confidence in your work.', color: 'prize-common' },
+      97: { type: 'uncommon', sentence: 'A year where progress feels sustainable.', color: 'prize-uncommon' },
+      98: { type: 'rare', sentence: 'May each step forward feel well-planned.', color: 'prize-rare' },
+      99: { type: 'legendary', sentence: 'Wishing you a stable and productive new year.', color: 'prize-legendary' },
+      100: { type: 'common', sentence: 'Best wishes for continued success in 2026.', color: 'prize-common' },
+      101: { type: 'uncommon', sentence: 'May your efforts lead to meaningful achievements.', color: 'prize-uncommon' },
+      102: { type: 'rare', sentence: 'Wishing you focus that turns plans into results.', color: 'prize-rare' },
+      103: { type: 'legendary', sentence: 'A year of steady execution and positive outcomes.', color: 'prize-legendary' },
+      104: { type: 'common', sentence: 'May your workdays feel organized and effective.', color: 'prize-common' },
+      105: { type: 'uncommon', sentence: 'Wishing you success supported by strong teamwork.', color: 'prize-uncommon' },
+      106: { type: 'rare', sentence: 'A new year built on clarity and consistency.', color: 'prize-rare' },
+      107: { type: 'legendary', sentence: 'May progress come with confidence and calm.', color: 'prize-legendary' },
+      108: { type: 'common', sentence: 'Wishing you achievements that truly last.', color: 'prize-common' },
+      109: { type: 'uncommon', sentence: 'A professional year with clear priorities.', color: 'prize-uncommon' },
+      110: { type: 'rare', sentence: 'May your work continue to move you forward.', color: 'prize-rare' },
+      111: { type: 'legendary', sentence: 'Wishing you a year of thoughtful success.', color: 'prize-legendary' },
+      112: { type: 'common', sentence: 'A steady path toward long-term results.', color: 'prize-common' },
+      113: { type: 'uncommon', sentence: 'May each effort bring visible progress.', color: 'prize-uncommon' },
+      114: { type: 'rare', sentence: 'Wishing you balance alongside achievement.', color: 'prize-rare' },
+      115: { type: 'legendary', sentence: 'A year where focus creates momentum.', color: 'prize-legendary' },
+      116: { type: 'common', sentence: 'May success feel calm and sustainable.', color: 'prize-common' },
+      117: { type: 'uncommon', sentence: 'Wishing you clarity in goals and actions.', color: 'prize-uncommon' },
+      118: { type: 'rare', sentence: 'A dependable year with strong results.', color: 'prize-rare' },
+      119: { type: 'legendary', sentence: 'May your professional growth stay consistent.', color: 'prize-legendary' },
+      120: { type: 'common', sentence: 'Best wishes for a solid and rewarding 2026.', color: 'prize-common' },
+      121: { type: 'uncommon', sentence: 'Wishing you progress that feels well-paced.', color: 'prize-uncommon' },
+      122: { type: 'rare', sentence: 'A year of calm focus and clear achievements.', color: 'prize-rare' },
+      123: { type: 'legendary', sentence: 'May your work continue to deliver value.', color: 'prize-legendary' },
+      124: { type: 'common', sentence: 'Wishing you success built on consistency.', color: 'prize-common' },
+      125: { type: 'uncommon', sentence: 'A professional year guided by clarity.', color: 'prize-uncommon' },
+      126: { type: 'rare', sentence: 'May each goal move closer to completion.', color: 'prize-rare' },
+      127: { type: 'legendary', sentence: 'Wishing you confidence in every decision.', color: 'prize-legendary' },
+      128: { type: 'common', sentence: 'A year of reliable progress and growth.', color: 'prize-common' },
+      129: { type: 'uncommon', sentence: 'May teamwork continue to support success.', color: 'prize-uncommon' },
+      130: { type: 'rare', sentence: 'Wishing you results that speak for themselves.', color: 'prize-rare' },
+      131: { type: 'legendary', sentence: 'A year built on strong habits and focus.', color: 'prize-legendary' },
+      132: { type: 'common', sentence: 'May your work feel structured and smooth.', color: 'prize-common' },
+      133: { type: 'uncommon', sentence: 'Wishing you steady momentum throughout the year.', color: 'prize-uncommon' },
+      134: { type: 'rare', sentence: 'A calm and confident path forward.', color: 'prize-rare' },
+      135: { type: 'legendary', sentence: 'May success continue to follow your efforts.', color: 'prize-legendary' },
+      136: { type: 'common', sentence: 'Wishing you a year of meaningful progress.', color: 'prize-common' },
+      137: { type: 'uncommon', sentence: 'A focused year with dependable results.', color: 'prize-uncommon' },
+      138: { type: 'rare', sentence: 'May your work bring satisfaction and growth.', color: 'prize-rare' },
+      139: { type: 'legendary', sentence: 'Wishing you consistency in goals and actions.', color: 'prize-legendary' },
+      140: { type: 'common', sentence: 'A new year shaped by clarity and purpose.', color: 'prize-common' },
+      141: { type: 'uncommon', sentence: 'May progress come with ease and confidence.', color: 'prize-uncommon' },
+      142: { type: 'rare', sentence: 'Wishing you success that feels well-earned.', color: 'prize-rare' },
+      143: { type: 'legendary', sentence: 'A steady year with clear professional wins.', color: 'prize-legendary' },
+      144: { type: 'common', sentence: 'May each step forward feel intentional.', color: 'prize-common' },
+      145: { type: 'uncommon', sentence: 'Wishing you balance alongside achievement.', color: 'prize-uncommon' },
+      146: { type: 'rare', sentence: 'A year of calm execution and strong results.', color: 'prize-rare' },
+      147: { type: 'legendary', sentence: 'May your focus continue to drive success.', color: 'prize-legendary' },
+      148: { type: 'common', sentence: 'Wishing you a smooth and rewarding journey.', color: 'prize-common' },
+      149: { type: 'uncommon', sentence: 'A dependable year built on steady effort.', color: 'prize-uncommon' },
+      150: { type: 'rare', sentence: 'May progress feel natural and sustainable.', color: 'prize-rare' },
+      151: { type: 'legendary', sentence: 'Wishing you confidence in every milestone.', color: 'prize-legendary' },
+      152: { type: 'common', sentence: 'A year where focus brings lasting value.', color: 'prize-common' },
+      153: { type: 'uncommon', sentence: 'May your work continue to move you forward.', color: 'prize-uncommon' },
+      154: { type: 'rare', sentence: 'Wishing you steady growth and clear wins.', color: 'prize-rare' },
+      155: { type: 'legendary', sentence: 'A professional year filled with clarity.', color: 'prize-legendary' },
+      156: { type: 'common', sentence: 'May each effort feel worthwhile.', color: 'prize-common' },
+      157: { type: 'uncommon', sentence: 'Wishing you a year of thoughtful success.', color: 'prize-uncommon' },
+      158: { type: 'rare', sentence: 'A calm, focused, and productive 2026.', color: 'prize-rare' },
+      159: { type: 'legendary', sentence: 'May progress continue at the right pace.', color: 'prize-legendary' },
+      160: { type: 'common', sentence: 'Best wishes for a stable and successful new year.', color: 'prize-common' }
+    };
+    // ============================================
+
+    // Game state
+    const gameState = {
+      boxes: new Map(),
+      scratchedCount: 0,
+      currentBox: null,
+      currentPrize: null,
+      isRevealed: false
+    };
+
+    // LocalStorage keys
+    const STORAGE_KEY = 'luckyScratchGameState';
+    const SERVER_URL = 'http://localhost:3000'; // Change this to your server URL
+
+    // Save game state to localStorage and server
+    function saveGameState() {
+      const stateToSave = {
+        boxes: Array.from(gameState.boxes.entries()),
+        scratchedCount: gameState.scratchedCount
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+    }
+
+    // Sync scratched number to server
+    async function syncToServer(number) {
+      try {
+        await fetch(`${SERVER_URL}/api/scratched`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ number })
+        });
+      } catch (error) {
+        console.error('Failed to sync to server:', error);
+      }
+    }
+
+    // Load scratched numbers from server
+    async function loadFromServer() {
+      try {
+        const response = await fetch(`${SERVER_URL}/api/scratched`);
+        const scratched = await response.json();
+        
+        // Update game state with server data
+        scratched.forEach(number => {
+          gameState.boxes.set(number, true);
+          gameState.scratchedCount++;
+        });
+        
+        return true;
+      } catch (error) {
+        console.error('Failed to load from server:', error);
+        return false;
+      }
+    }
+
+    // DOM elements
+    const elements = {
+      grid: null,
+      modal: null,
+      canvas: null,
+      ctx: null,
+      closeBtn: null,
+      boxNumber: null,
+      prizeAmount: null,
+      scratchHint: null,
+      prizeRevealed: null,
+      scratchedCount: null
+    };
+
+    // Initialize DOM elements
+    function initElements() {
+      elements.grid = document.getElementById('lottery-grid');
+      elements.modal = document.getElementById('scratch-modal');
+      elements.canvas = document.getElementById('scratch-canvas');
+      elements.closeBtn = document.getElementById('close-modal');
+      elements.boxNumber = document.getElementById('current-box-number');
+      elements.prizeAmount = document.getElementById('prize-amount');
+      elements.scratchHint = document.getElementById('scratch-hint');
+      elements.prizeRevealed = document.getElementById('prize-revealed');
+      elements.scratchedCount = document.getElementById('scratched-count');
+    }
+
+    // Get preset prize for a number
+    function getPrize(number) {
+      return PRESET_PRIZES[number] || { type: 'common', sentence: 'Better luck next time!', color: 'prize-common' };
+    }
+
+    // Create lottery boxes
+    function createBoxes() {
+      if (!elements.grid) return;
+
+      elements.grid.innerHTML = '';
+
+      for (let i = 1; i <= 160; i++) {
+        const box = document.createElement('button');
+        box.className = 'lottery-box flex items-center justify-center';
+        box.setAttribute('data-number', i);
+        box.setAttribute('aria-label', `Ticket number ${i}`);
+        box.setAttribute('tabindex', '0');
+        box.innerHTML = `<span class="box-number">${i}</span>`;
+
+        box.addEventListener('click', () => openBox(i));
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openBox(i);
+          }
+        });
+
+        elements.grid.appendChild(box);
+      }
+    }
+
+    // Open box for scratching
+    function openBox(number) {
+      if (gameState.boxes.has(number)) return;
+
+      gameState.currentBox = number;
+      gameState.currentPrize = getPrize(number);
+      gameState.isRevealed = false;
+
+      if (elements.boxNumber) {
+        elements.boxNumber.textContent = number;
+      }
+
+      // Update prize display
+      if (elements.prizeAmount && gameState.currentPrize) {
+        elements.prizeAmount.textContent = gameState.currentPrize.sentence;
+        elements.prizeAmount.className = `prize-text prize-amount ${gameState.currentPrize.color}`;
+      }
+
+      // Reset hints
+      if (elements.scratchHint) {
+        elements.scratchHint.classList.remove('hidden');
+      }
+      if (elements.prizeRevealed) {
+        elements.prizeRevealed.classList.add('hidden');
+      }
+
+      // Show modal
+      if (elements.modal) {
+        elements.modal.classList.add('active');
+      }
+
+      // Initialize scratch canvas
+      setTimeout(() => initScratchCanvas(), 100);
+    }
+
+    // Initialize scratch canvas
+    function initScratchCanvas() {
+      if (!elements.canvas) return;
+
+      const scratchArea = document.getElementById('scratch-area');
+      if (!scratchArea) return;
+
+      const rect = scratchArea.getBoundingClientRect();
+      const width = Math.max(100, rect.width);
+      const height = Math.max(100, rect.height);
+
+      elements.canvas.width = width;
+      elements.canvas.height = height;
+
+      elements.ctx = elements.canvas.getContext('2d');
+
+      if (elements.ctx) {
+        // Draw scratch layer with gradient
+        const gradient = elements.ctx.createLinearGradient(0, 0, width, height);
+        gradient.addColorStop(0, '#d4af37');
+        gradient.addColorStop(0.5, '#b8962e');
+        gradient.addColorStop(1, '#9a7b24');
+
+        elements.ctx.fillStyle = gradient;
+        elements.ctx.fillRect(0, 0, width, height);
+
+        // Add pattern overlay
+        elements.ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+        for (let x = 0; x < width; x += 4) {
+          for (let y = 0; y < height; y += 4) {
+            if ((x + y) % 8 === 0) {
+              elements.ctx.fillRect(x, y, 2, 2);
+            }
+          }
+        }
+
+        // Add "Scratch Here" text
+        elements.ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+        elements.ctx.font = `bold ${Math.max(16, width * 0.08)}px "Inter", sans-serif`;
+        elements.ctx.textAlign = 'center';
+        elements.ctx.textBaseline = 'middle';
+        elements.ctx.fillText('SCRATCH HERE', width / 2, height / 2);
+      }
+
+      setupScratchEvents();
+    }
+
+    // Setup scratch events
+    function setupScratchEvents() {
+      if (!elements.canvas) return;
+
+      let isScratching = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      const getPosition = (e) => {
+        const rect = elements.canvas.getBoundingClientRect();
+        const scaleX = elements.canvas.width / rect.width;
+        const scaleY = elements.canvas.height / rect.height;
+
+        if (e.touches) {
+          return {
+            x: (e.touches[0].clientX - rect.left) * scaleX,
+            y: (e.touches[0].clientY - rect.top) * scaleY
+          };
+        }
+        return {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
+      };
+
+      const scratch = (e) => {
+        if (!isScratching || !elements.ctx) return;
+
+        const pos = getPosition(e);
+        const brushSize = Math.max(30, elements.canvas.width * 0.1);
+
+        elements.ctx.globalCompositeOperation = 'destination-out';
+        elements.ctx.beginPath();
+        elements.ctx.moveTo(lastX, lastY);
+        elements.ctx.lineTo(pos.x, pos.y);
+        elements.ctx.lineWidth = brushSize;
+        elements.ctx.lineCap = 'round';
+        elements.ctx.lineJoin = 'round';
+        elements.ctx.stroke();
+
+        // Also draw circle at position for better coverage
+        elements.ctx.beginPath();
+        elements.ctx.arc(pos.x, pos.y, brushSize / 2, 0, Math.PI * 2);
+        elements.ctx.fill();
+
+        lastX = pos.x;
+        lastY = pos.y;
+
+        checkRevealProgress();
+      };
+
+      const startScratch = (e) => {
+        if (gameState.isRevealed) return;
+        isScratching = true;
+        const pos = getPosition(e);
+        lastX = pos.x;
+        lastY = pos.y;
+        e.preventDefault();
+      };
+
+      const stopScratch = () => {
+        isScratching = false;
+      };
+
+      // Mouse events
+      elements.canvas.addEventListener('mousedown', startScratch);
+      elements.canvas.addEventListener('mousemove', scratch);
+      elements.canvas.addEventListener('mouseup', stopScratch);
+      elements.canvas.addEventListener('mouseleave', stopScratch);
+
+      // Touch events
+      elements.canvas.addEventListener('touchstart', startScratch, { passive: false });
+      elements.canvas.addEventListener('touchmove', scratch, { passive: false });
+      elements.canvas.addEventListener('touchend', stopScratch);
+    }
+
+    // Check reveal progress
+    function checkRevealProgress() {
+      if (!elements.ctx || gameState.isRevealed) return;
+
+      const imageData = elements.ctx.getImageData(0, 0, elements.canvas.width, elements.canvas.height);
+      const pixels = imageData.data;
+      let transparent = 0;
+      const total = pixels.length / 4;
+
+      for (let i = 3; i < pixels.length; i += 4) {
+        if (pixels[i] < 128) transparent++;
+      }
+
+      const progress = transparent / total;
+
+      if (progress > 0.5) {
+        revealPrize();
+      }
+    }
+
+    // Reveal prize
+    function revealPrize() {
+      if (gameState.isRevealed) return;
+      gameState.isRevealed = true;
+
+      // Clear remaining scratch layer
+      if (elements.ctx) {
+        elements.ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+      }
+
+      // Update UI
+      if (elements.scratchHint) {
+        elements.scratchHint.classList.add('hidden');
+      }
+      if (elements.prizeRevealed) {
+        elements.prizeRevealed.classList.remove('hidden');
+      }
+
+      // Mark box as scratched
+      const box = document.querySelector(`[data-number="${gameState.currentBox}"]`);
+      if (box) {
+        box.classList.add('scratched');
+      }
+
+      // Update game state
+      gameState.boxes.set(gameState.currentBox, gameState.currentPrize);
+      gameState.scratchedCount++;
+
+      updateStats();
+      saveGameState();
+      syncToServer(gameState.currentBox);
+    }
+
+    // Update stats display
+    function updateStats() {
+      if (elements.scratchedCount) {
+        elements.scratchedCount.textContent = gameState.scratchedCount;
+      }
+    }
+
+    // Create confetti effect
+    function createConfetti() {
+      const colors = ['#d4af37', '#a855f7', '#22c55e', '#f59e0b', '#ef4444'];
+
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.cssText = `
+          position: fixed;
+          width: ${Math.random() * 10 + 5}px;
+          height: ${Math.random() * 10 + 5}px;
+          background: ${colors[Math.floor(Math.random() * colors.length)]};
+          left: ${Math.random() * 100}vw;
+          top: -20px;
+          border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+          animation: fall ${Math.random() * 2 + 2}s linear forwards;
+        `;
+        document.body.appendChild(confetti);
+
+        setTimeout(() => confetti.remove(), 4000);
+      }
+    }
+
+    // Add confetti animation
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes fall {
+        to {
+          transform: translateY(100vh) rotate(720deg);
+          opacity: 0;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Close modal
+    function closeModal() {
+      if (elements.modal) {
+        elements.modal.classList.remove('active');
+      }
+      gameState.currentBox = null;
+      gameState.currentPrize = null;
+    }
+
+    // Initialize
+    async function init() {
+      initElements();
+
+      // Load from server first, then localStorage
+      await loadFromServer();
+
+      createBoxes();
+
+      // Restore visual state of scratched boxes
+      for (const [number] of gameState.boxes) {
+        const box = document.querySelector(`[data-number="${number}"]`);
+        if (box) {
+          box.classList.add('scratched');
+        }
+      }
+
+      // Update stats display
+      updateStats();
+
+      if (elements.closeBtn) {
+        elements.closeBtn.addEventListener('click', closeModal);
+      }
+
+      if (elements.modal) {
+        elements.modal.addEventListener('click', (e) => {
+          if (e.target === elements.modal) {
+            closeModal();
+          }
+        });
+      }
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && elements.modal && elements.modal.classList.contains('active')) {
+          closeModal();
+        }
+      });
+    }
+
+    // Run on DOM ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+
+</html>
