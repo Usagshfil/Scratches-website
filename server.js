@@ -19,6 +19,11 @@ if (!fs.existsSync(dataFile)) {
   fs.writeFileSync(dataFile, JSON.stringify({ scratched: [] }), 'utf8');
 }
 
+// Serve home.html at root
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'home.html'));
+});
+
 // Get all scratched numbers
 app.get('/api/scratched', (req, res) => {
   try {
@@ -54,6 +59,11 @@ app.post('/api/reset', (req, res) => {
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
+});
+
+// Catch-all route for undefined paths (must be last)
+app.get("/:universalURL", (req, res) => {
+  res.status(404).send("404 URL NOT FOUND");
 });
 
 app.listen(PORT, () => {
